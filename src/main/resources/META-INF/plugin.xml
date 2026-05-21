@@ -1,7 +1,7 @@
 <idea-plugin>
     <id>com.trace.plugin</id>
-    <name>Trace</name>
-    <version>1.0.0</version>
+    <name>Trace - Local Dev Activity Recorder</name>
+    <version>1.0.1</version>
     <vendor url="https://github.com/Zw261006/Trace">Trace</vendor>
 
     <description><![CDATA[
@@ -33,6 +33,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
+        <h4>1.0.1</h4>
+        <ul>
+          <li>Extend compatibility to IntelliJ IDEA 2025.3 (build 253.*)</li>
+        </ul>
+
         <h4>1.0.0</h4>
         <ul>
           <li>Initial release</li>
