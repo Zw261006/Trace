@@ -1,0 +1,87 @@
+<idea-plugin>
+    <id>com.trace.plugin</id>
+    <name>Trace</name>
+    <version>1.0.0</version>
+    <vendor url="https://github.com/Zw261006/Trace">Trace</vendor>
+
+    <description><![CDATA[
+        <h3>Trace — your IDE, traced privately and locally</h3>
+
+        <p>Silently records every action you take in the IDE — file edits,
+        run/debug sessions, git commits, applied patches, console errors —
+        into a local SQLite database. No telemetry, no network calls,
+        no cloud sync. The data is yours and stays on your machine.</p>
+
+        <h4>Features</h4>
+        <ul>
+          <li><b>File edits</b> — debounced char-delta tracking over 25+ source extensions</li>
+          <li><b>Run / Debug</b> — start &amp; stop, duration per configuration</li>
+          <li><b>Git commits</b> — auto-detected via <code>COMMIT_EDITMSG</code> watcher</li>
+          <li><b>Patch apply</b> — bundles VFS changes from "Apply Patch" actions</li>
+          <li><b>Console errors</b> — regex-matched exceptions with dedup</li>
+          <li><b>FTS5 search</b> over bugs &amp; commits</li>
+          <li><b>Excel export</b> — multi-sheet xlsx (timeline / bugs / commits)</li>
+          <li><b>AI reports</b> — daily / weekly via Ollama (local), OpenAI, DeepSeek, or Claude</li>
+        </ul>
+
+        <h4>Privacy</h4>
+        <p>All data lives at <code>~/.trace/trace.db</code>. API keys are stored in
+        the IDE's encrypted credential store (PasswordSafe), never in plain text.
+        Disable any individual listener, exclude projects or paths via glob,
+        configure retention period — everything in
+        <i>Tools → Trace</i> (or the Trace tool window's Settings tab).</p>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h4>1.0.0</h4>
+        <ul>
+          <li>Initial release</li>
+          <li>Tool window with Timeline / Bugs / Search / Reports / Settings tabs</li>
+          <li>SQLite WAL storage at <code>~/.trace/trace.db</code> with FTS5 search</li>
+          <li>Multi-provider AI reports: Ollama (local), OpenAI, DeepSeek, Claude</li>
+          <li>API keys stored via IDE PasswordSafe (encrypted)</li>
+          <li>Exclude rules: project name + path glob, with defaults for
+              <code>.idea</code>/<code>.vscode</code>/<code>.claude</code>/<code>node_modules</code>/<code>build</code> etc.</li>
+          <li>Retention: configurable purge by age, manual VACUUM, FTS repair</li>
+          <li>Excel export of timeline / bugs / commits</li>
+        </ul>
+    ]]></change-notes>
+
+    <depends>com.intellij.modules.platform</depends>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <!-- DatabaseService / EventService / ExportService are registered via
+             @Service annotation on the class; no XML registration needed. -->
+        <projectActivity
+            implementation="com.trace.TracePlugin"/>
+
+        <consoleFilterProvider
+            implementation="com.trace.listeners.ErrorConsoleFilterProvider"/>
+
+        <toolWindow
+            id="Trace"
+            anchor="right"
+            factoryClass="com.trace.ui.TraceToolWindowFactory"/>
+
+        <applicationConfigurable
+            parentId="tools"
+            id="com.trace.settings.TraceConfigurable"
+            displayName="Trace"
+            instance="com.trace.settings.TraceConfigurable"/>
+    </extensions>
+
+    <applicationListeners>
+        <listener
+            class="com.trace.listeners.FileEditListener"
+            topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+        <listener
+            class="com.trace.listeners.PatchVfsListener"
+            topic="com.intellij.openapi.vfs.newvfs.BulkFileListener"/>
+        <listener
+            class="com.trace.listeners.RunDebugListener"
+            topic="com.intellij.execution.ExecutionListener"/>
+        <listener
+            class="com.trace.listeners.PatchActionListener"
+            topic="com.intellij.openapi.actionSystem.ex.AnActionListener"/>
+    </applicationListeners>
+</idea-plugin>
